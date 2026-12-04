@@ -7,6 +7,8 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebButton.pkg   // <-- NUEVO
+Use cli.pkg          // <-- NUEVO
 
 Use cligaDataDictionary.dd
 Use cequipoDataDictionary.dd
@@ -25,15 +27,24 @@ Object oEntrenadorZoom is a cWebView
     End_Object 
 
     Object oequipo_DD is a cequipoDataDictionary
-        Set DDO_Server To oliga_DD
+        Set DDO_Server to oliga_DD
     End_Object 
 
     Object oentrenador_DD is a centrenadorDataDictionary
-        Set DDO_Server To oequipo_DD
-    End_Object 
+        Set DDO_Server to oequipo_DD
+        Set ParentNullAllowed equipo.File_Number to True   // <-- NUEVO
 
-    Set Main_DD To oentrenador_DD
-    Set Server  To oentrenador_DD
+        // <-- NUEVO: si no hay equipo, guardar NULL en vez de 0
+        Procedure Save_Main_File
+            If (entrenador.EquipoID = 0) Begin
+                Set_Attribute DF_FIELD_IS_NULL of entrenador.File_Number 5 to True
+            End
+            Forward Send Save_Main_File
+        End_Procedure
+    End_Object
+
+    Set Main_DD to oentrenador_DD
+    Set Server  to oentrenador_DD
 
 
     Object oWebMainPanel is a cWebPanel
@@ -78,6 +89,17 @@ Object oEntrenadorZoom is a cWebView
                 Send NavigatePath
             End_Procedure
         End_Object 
+
+        // <-- NUEVO: boton Despedir
+        Object oDespedirBtn is a cWebButton
+            Set psCaption to "Despedir"
+            Set piColumnSpan to 3
+
+            Procedure OnClick
+                Send Clear of oequipo_DD
+                Send Request_Save of oentrenador_DD
+            End_Procedure
+        End_Object
     End_Object 
 
     Object oActionGroup is a cWebMenuGroup
@@ -181,4 +203,4 @@ Object oEntrenadorZoom is a cWebView
 
     End_Procedure
 
-End_Object 
+End_Object
