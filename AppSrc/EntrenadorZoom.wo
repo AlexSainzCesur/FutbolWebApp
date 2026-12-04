@@ -7,6 +7,7 @@ Use cWebPanel.pkg
 Use cWebMenuGroup.pkg
 Use cWebMenuItem.pkg
 Use cWebForm.pkg
+Use cWebCombo.pkg    // <-- NUEVO
 Use cWebButton.pkg   // <-- NUEVO
 Use cli.pkg          // <-- NUEVO
 
@@ -67,7 +68,8 @@ Object oEntrenadorZoom is a cWebView
             Set psLabel to "Apellido"
         End_Object 
 
-        Object oentrenadorNacionalidad is a cWebForm
+        // <-- NUEVO: desplegable (antes cWebForm)
+        Object oentrenadorNacionalidad is a cWebCombo
             Entry_Item entrenador.Nacionalidad
             Set piColumnSpan to 8
             Set piColumnIndex to 0
