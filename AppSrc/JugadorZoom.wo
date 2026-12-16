@@ -107,6 +107,19 @@ Object oJugadorZoom is a cWebView
             End_Procedure
         End_Object
 
+        // NUEVO S5: boton que navega a la vista de editar posiciones
+        Object oEditarPosicionesBtn is a cWebButton
+            Set psCaption to "Editar Posiciones"
+            Set piColumnSpan to 3
+            Set piColumnIndex to 0
+
+            WebRegisterPath ntNavigateForward oJugadorPosicionSelect
+
+            Procedure OnClick
+                Send NavigatePath
+            End_Procedure
+        End_Object
+
         // NUEVO S5: lista con las posiciones de este jugador
         Object oPosicionesList is a cWebList
             Set Server to ojugadorposicion_DD
