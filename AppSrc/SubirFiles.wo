@@ -1,0 +1,110 @@
+﻿// C:\DataFlex Projects\FutbolWebApp\AppSrc\SubirFiles.wo
+// Subir archivos PDF
+//
+
+Use cWebView.pkg
+Use cWebPanel.pkg
+Use cWebGroup.pkg
+Use cWebHtmlBox.pkg
+Use cWebFileUploadButton.pkg
+Use cWebDragDropFileHelper.pkg
+
+Object oSubirFiles is a cWebView
+    Set psCaption to "Subir archivos"
+    Set pbShowCaption to False
+    Set piMaxWidth to 1024
+
+    // Devuelve True solo si el archivo es un PDF
+    Function EsPdf String sFileName String sMime Returns Boolean
+        Boolean bExtension bTipo
+        Move (Lowercase(Right(sFileName, 4)) = ".pdf") to bExtension
+        Move (sMime = "" or Lowercase(sMime) = "application/pdf") to bTipo
+        Function_Return (bExtension and bTipo)
+    End_Function
+
+    // Devuelve la ruta donde guardar el archivo, o "" si no es un PDF
+    Function RutaParaSubir String sFileName String sMime String sCarpeta Returns String
+        Boolean bEsPdf
+        String sRuta
+
+        Get EsPdf sFileName sMime to bEsPdf
+        If (not(bEsPdf)) Begin
+            Send ShowInfoBox (sFileName + " no es un PDF. No se ha subido.") "Archivo no permitido"
+            Function_Return ""
+        End
+
+        Get CarpetaPdf of oWebResourceManager sCarpeta to sRuta
+        Function_Return (sRuta + "\" + sFileName)
+    End_Function
+
+    Object oWebMainPanel is a cWebPanel
+        Set piColumnCount to 12
+
+        // Botón: sube PDFs a la carpeta blanco
+        Object oSubirBlancoBtn is a cWebFileUploadButton
+            Set psCaption to "Subir PDF a blanco"
+            Set piColumnSpan to 4
+            Set piColumnIndex to 0
+
+            Function OnFileUpload String sFileName BigInt iBytes String sMime Returns String
+                String sRuta
+                Get RutaParaSubir sFileName sMime "blanco" to sRuta
+                Function_Return sRuta
+            End_Function
+
+            Procedure OnFileFinished String sFileName String sLocalPath
+                Send ShowInfoBox ("Guardado en " + sLocalPath) "Archivo subido"
+            End_Procedure
+        End_Object
+
+        // Recuadro 1: arrastrar PDFs a blanco
+        Object oGrupoBlanco is a cWebGroup
+            Set psCaption to "Carpeta blanco"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 0
+
+            Object oTextoBlanco is a cWebHtmlBox
+                Set piColumnSpan to 0
+                Set psHtml to '<div style="height:150px;padding:16px;">Arrastra aquí tus PDF para guardarlos en blanco</div>'
+            End_Object
+        End_Object
+
+        // Recuadro 2: arrastrar PDFs a negro
+        Object oGrupoNegro is a cWebGroup
+            Set psCaption to "Carpeta negro"
+            Set piColumnSpan to 6
+            Set piColumnIndex to 6
+
+            Object oTextoNegro is a cWebHtmlBox
+                Set piColumnSpan to 0
+                Set psHtml to '<div style="height:150px;padding:16px;">Arrastra aquí tus PDF para guardarlos en negro</div>'
+            End_Object
+        End_Object
+
+    End_Object
+
+    // Detecta los archivos que se sueltan en los dos recuadros
+    Object oArrastrarHelper is a cWebDragDropFileHelper
+        Send RegisterDropTarget (oGrupoBlanco(oWebMainPanel(Self))) C_WebDropOnControl
+        Send RegisterDropTarget (oGrupoNegro(oWebMainPanel(Self))) C_WebDropOnControl
+
+        Function OnFileDrop String sFileName BigInt iBytes String sMime Handle hoDropTarget WebDropPosition eDropPosition Returns String
+            String sCarpeta sRuta
+
+            If (hoDropTarget = oGrupoNegro(oWebMainPanel(Self))) Begin
+                Move "negro" to sCarpeta
+            End
+            Else Begin
+                Move "blanco" to sCarpeta
+            End
+
+            Get RutaParaSubir sFileName sMime sCarpeta to sRuta
+            Function_Return sRuta
+        End_Function
+
+        Procedure OnFileFinished String sFileName String sLocalPath
+            Send ShowInfoBox ("Guardado en " + sLocalPath) "Archivo subido"
+        End_Procedure
+    End_Object
+
+End_Object
