@@ -1,4 +1,19 @@
-Use cWebResourceManager.pkg
+﻿Use cWebResourceManager.pkg
 
 Object oWebResourceManager is a cWebResourceManager
+
+    // NUEVO S6: devuelve la ruta completa de una carpeta del proyecto
+    Function CarpetaPdf String sCarpeta Returns String
+        String sRuta
+        Get psHome of (phoWorkspace(ghoApplication)) to sRuta
+        If (Right(sRuta, 1) <> "\") Begin
+            Move (sRuta + "\") to sRuta
+        End
+        Function_Return (sRuta + sCarpeta)
+    End_Function
+
+    // NUEVO S6: carpetas donde se permite subir archivos
+    Send RegisterUploadFolder (CarpetaPdf(Self, "blanco"))
+    Send RegisterUploadFolder (CarpetaPdf(Self, "negro"))
+
 End_Object
